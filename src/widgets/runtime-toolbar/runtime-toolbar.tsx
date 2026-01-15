@@ -13,19 +13,22 @@ import {
   useSimulationControllerStartMutation,
   useSimulationControllerStopMutation,
   Status,
-  useSimulationControllerUpdateMutation,
-  useSimulationControllerResetMutation,
-  useStateControllerGetCurrentStateQuery,
 } from "../../shared/api/openapi-generated";
 import { RuntimeInfo } from "../../entities/runtime";
 import { useDispatch, useSelector } from "react-redux";
 import type { RootState } from "../../app/store";
-import { setSelectedSpeed } from "../../app/store/runtimeSlice";
+import {
+  setIsParamsInitialized,
+  setSelectedSpeed,
+} from "../../app/store/runtimeSlice";
 
 export const RuntimeToolbar: FC = () => {
   const dispatch = useDispatch();
   const selectedSpeed = useSelector(
     (state: RootState) => state.runtimeUi.selectedSpeed
+  );
+  const isParamsInitialized = useSelector(
+    (state: RootState) => state.runtimeUi.isParamsInitialized
   );
 
   const { data: runtime } = useRuntimeControllerGetCurrentRuntimeQuery(
@@ -34,25 +37,20 @@ export const RuntimeToolbar: FC = () => {
       pollingInterval: 200,
     }
   );
-  const { data: currentState } = useStateControllerGetCurrentStateQuery();
-  const [updateSimulation, { isLoading: isUpdating }] =
-    useSimulationControllerUpdateMutation();
   const [startSimulation, { isLoading: isStarting }] =
     useSimulationControllerStartMutation();
   const [pauseSimulation, { isLoading: isPausing }] =
     useSimulationControllerPauseMutation();
   const [stopSimulation, { isLoading: isStopping }] =
     useSimulationControllerStopMutation();
-  const [resetSimulation, { isLoading: isResetting }] =
-    useSimulationControllerResetMutation();
+  const isStateNotInitialized = !isParamsInitialized;
 
   const isRunning = runtime?.status === Status.Running;
   const isPaused = runtime?.status === Status.Paused;
-  const isStateNotInitialized = !currentState;
 
   const isDisabledAll = useMemo(
-    () => isStarting || isPausing || isStopping || isUpdating || isResetting,
-    [isStarting, isPausing, isStopping, isUpdating, isResetting]
+    () => isStarting || isPausing || isStopping,
+    [isStarting, isPausing, isStopping]
   );
 
   const handleStart = async () => {
@@ -64,19 +62,15 @@ export const RuntimeToolbar: FC = () => {
   };
 
   const handleStop = async () => {
+    dispatch(setSelectedSpeed(1));
+    dispatch(setIsParamsInitialized(false));
     await stopSimulation();
-  };
-  const handleReset = async () => {
-    await resetSimulation();
   };
 
   const handleSpeedChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const value = Number(event.target.value);
     if (!Number.isNaN(value)) {
       dispatch(setSelectedSpeed(value));
-      updateSimulation({
-        updateSimulationDto: { runtime: { speedUpFactor: value } },
-      });
     }
   };
 
@@ -142,13 +136,6 @@ export const RuntimeToolbar: FC = () => {
             disabled={isDisabledAll || (!isRunning && !isPaused)}
           >
             Stop
-          </Button>
-          <Button
-            variant="outlined"
-            onClick={handleReset}
-            disabled={isDisabledAll || isRunning || isPaused}
-          >
-            Reset
           </Button>
         </Stack>
       </Toolbar>

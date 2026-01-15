@@ -1,6 +1,6 @@
 import { FC } from "react";
 import { Grid2 } from "@mui/material";
-import { CreateStateWidget } from "../../widgets/create-state-widget/create-state";
+import { CreateSimulationWidget } from "../../widgets/create-simulation-widget/create-simulation";
 import { ChartsWidget } from "../../widgets/charts";
 
 export const MainPage: FC = () => {
@@ -19,7 +19,7 @@ export const MainPage: FC = () => {
           width: "100%",
         }}
       >
-        <CreateStateWidget />
+        <CreateSimulationWidget />
       </Grid2>
       <Grid2
         size={{ xs: 12, md: 6 }}

@@ -18,15 +18,22 @@ const injectedRtkApi = api
         query: () => ({ url: `/` }),
         providesTags: ["App"],
       }),
+      simulationControllerCreate: build.mutation<
+        SimulationControllerCreateApiResponse,
+        SimulationControllerCreateApiArg
+      >({
+        query: (queryArg) => ({
+          url: `/simulation`,
+          method: "POST",
+          body: queryArg.createSimulationDto,
+        }),
+        invalidatesTags: ["simulation"],
+      }),
       simulationControllerStart: build.mutation<
         SimulationControllerStartApiResponse,
         SimulationControllerStartApiArg
       >({
-        query: (queryArg) => ({
-          url: `/simulation/start`,
-          method: "POST",
-          body: queryArg.createSimulationDto,
-        }),
+        query: () => ({ url: `/simulation/start`, method: "POST" }),
         invalidatesTags: ["simulation"],
       }),
       simulationControllerPause: build.mutation<
@@ -63,10 +70,12 @@ const injectedRtkApi = api
 export { injectedRtkApi as enhancedApi };
 export type AppControllerGetHelloApiResponse = unknown;
 export type AppControllerGetHelloApiArg = void;
-export type SimulationControllerStartApiResponse = unknown;
-export type SimulationControllerStartApiArg = {
+export type SimulationControllerCreateApiResponse = unknown;
+export type SimulationControllerCreateApiArg = {
   createSimulationDto: CreateSimulationDto;
 };
+export type SimulationControllerStartApiResponse = unknown;
+export type SimulationControllerStartApiArg = void;
 export type SimulationControllerPauseApiResponse = unknown;
 export type SimulationControllerPauseApiArg = void;
 export type SimulationControllerStopApiResponse = unknown;
@@ -133,9 +142,63 @@ export enum Status {
   Paused = "PAUSED",
   Completed = "COMPLETED",
 }
+
+export interface PressureSensorParams {
+  min: number;
+  max: number;
+  accuracyPercent: number;
+  timeConstant: number;
+}
+
+export const PressureSensorParamsMap: Record<
+  PressureSensor,
+  PressureSensorParams
+> = {
+  [PressureSensor.WikaS10010Bar]: {
+    min: 0,
+    max: 10,
+    accuracyPercent: 0.5,
+    timeConstant: 2,
+  },
+
+  [PressureSensor.EndressPmp21016Bar]: {
+    min: 0,
+    max: 16,
+    accuracyPercent: 0.3,
+    timeConstant: 3,
+  },
+};
+
+export interface TemperatureSensorParams {
+  min: number;
+  max: number;
+  accuracy: number;
+  timeConstant: number;
+}
+
+export const TemperatureSensorParamsMap: Record<
+  TemperatureSensor,
+  TemperatureSensorParams
+> = {
+  [TemperatureSensor.WikaTc10TypeK]: {
+    min: -50,
+    max: 400,
+    accuracy: 1.5,
+    timeConstant: 8,
+  },
+
+  [TemperatureSensor.EndressTmr31Pt100]: {
+    min: -40,
+    max: 250,
+    accuracy: 0.3,
+    timeConstant: 5,
+  },
+};
+
 export const {
   useAppControllerGetHelloQuery,
   useLazyAppControllerGetHelloQuery,
+  useSimulationControllerCreateMutation,
   useSimulationControllerStartMutation,
   useSimulationControllerPauseMutation,
   useSimulationControllerStopMutation,
