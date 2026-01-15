@@ -20,14 +20,17 @@ export const LineChart: FC<LineChartProps> = ({
 }) => {
   const plotData = useMemo(() => {
     if (!data) return [];
-    const slicedData = data.data.slice(-100);
+    const slicedData = data.data.slice(-40);
     const times = slicedData.map((d) => d.time / 1000);
+    let real: number[] = [];
     let measured: number[] = [];
     let error: number[] = [];
     if (fieldType === "temperature") {
+      real = slicedData.map((d) => d.temperatureReal);
       measured = slicedData.map((d) => d.temperatureMeasured);
       error = measured.map(() => sensorParams?.accuracy ?? 0);
     } else {
+      real = slicedData.map((d) => d.pressureReal);
       measured = slicedData.map((d) => d.pressureMeasured);
       error = measured.map((v) =>
         sensorParams?.accuracyPercent
@@ -36,6 +39,14 @@ export const LineChart: FC<LineChartProps> = ({
       );
     }
     return [
+      {
+        x: times,
+        y: real,
+        type: "scatter",
+        mode: "lines",
+        name: "Реальное значение",
+        line: { color: "#1976d2" },
+      },
       {
         x: times,
         y: measured,

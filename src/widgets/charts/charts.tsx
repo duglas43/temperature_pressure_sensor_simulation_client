@@ -33,7 +33,7 @@ export const ChartsWidget: FC = () => {
       }}
     >
       <Grid2 container spacing={2} sx={{ flex: 1 }}>
-        <Grid2 size={{ xs: 12, md: 6 }}>
+        <Grid2 size={{ xs: 12, md: 12 }}>
           <Paper
             elevation={1}
             sx={{
@@ -62,7 +62,7 @@ export const ChartsWidget: FC = () => {
             </Box>
           </Paper>
         </Grid2>
-        <Grid2 size={{ xs: 12, md: 6 }}>
+        <Grid2 size={{ xs: 12, md: 12 }}>
           <Paper
             elevation={1}
             sx={{
